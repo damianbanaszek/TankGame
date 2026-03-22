@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Tanks Multiplayer</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div id="ui-layer">
+        <h1 class="glow-text">NEON TANKS</h1>
+        <div id="login-panel">
+            <p>Dołącz do areny!</p>
+            <button id="join-btn">GRAJ</button>
+        </div>
+        <div id="hud" style="display: none;">
+            <div id="hp-bar-container"><div id="hp-bar"></div></div>
+            <p id="hp-text">HP: 100</p>
+        </div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    
+    <!-- Socket.io global client served by server -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
