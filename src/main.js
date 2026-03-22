@@ -7,13 +7,17 @@ let state = { players: {}, bullets: [] };
 let isPlaying = false;
 
 const loginPanel = document.getElementById('login-panel');
+const playerNameInput = document.getElementById('player-name');
 const joinBtn = document.getElementById('join-btn');
 const hud = document.getElementById('hud');
 const hpBar = document.getElementById('hp-bar');
 const hpText = document.getElementById('hp-text');
 const title = document.querySelector('.glow-text');
 
+let pName = '';
+
 joinBtn.addEventListener('click', () => {
+    if (playerNameInput) pName = playerNameInput.value.trim();
     loginPanel.style.opacity = '0';
     if(title) title.style.opacity = '0';
     setTimeout(() => {
@@ -38,6 +42,7 @@ function startConnection() {
         myId = id;
         isPlaying = true;
         initInput();
+        socket.emit('join', pName);
         requestAnimationFrame(gameLoop);
     });
 

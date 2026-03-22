@@ -18,10 +18,35 @@ async function startServer() {
   const GAME_WIDTH = 1200;
   const GAME_HEIGHT = 800;
 
+  function rectIntersect(cx, cy, r, rx, ry, rw, rh) {
+    let testX = cx;
+    let testY = cy;
+    if (cx < rx) testX = rx; else if (cx > rx + rw) testX = rx + rw;
+    if (cy < ry) testY = ry; else if (cy > ry + rh) testY = ry + rh;
+    let distX = cx - testX;
+    let distY = cy - testY;
+    let distance = Math.sqrt((distX*distX) + (distY*distY));
+    return distance <= r;
+  }
+
+  const generateWalls = () => {
+    const walls = [];
+    const numWalls = 6;
+    for (let i = 0; i < numWalls; i++) {
+        const w = 60 + Math.random() * 120;
+        const h = 60 + Math.random() * 120;
+        const x = 100 + Math.random() * (GAME_WIDTH - 200 - w);
+        const y = 100 + Math.random() * (GAME_HEIGHT - 200 - h);
+        walls.push({ x, y, width: w, height: h });
+    }
+    return walls;
+  };
+
   // Game State
   const gameState = {
     players: {},
-    bullets: []
+    bullets: [],
+    walls: generateWalls()
   };
 
   io.on('connection', (socket) => {
@@ -40,38 +65,22 @@ async function startServer() {
 
     socket.emit('init', socket.id);
 
+    socket.on('join', (name) => {
+        if (gameState.players[socket.id] && name) {
+            // Ogranicz do 12 znaków na serwerze by uniknąć glitchy
+            gameState.players[socket.id].name = name.substring(0, 12);
+        }
+    });
+
     socket.on('disconnect', () => {
-      console.log('Player disconnected:', socket.id);
-      delete gameState.players[socket.id];
+        console.log('Player disconnected:', socket.id);
+        delete gameState.players[socket.id];
     });
 
     socket.on('input', (data) => {
       const player = gameState.players[socket.id];
       if (!player || player.isDead) return;
-
-      const speed = 4;
-      const rotSpeed = 0.05;
-
-      if (data.joystickAngle !== null && data.joystickAngle !== undefined) {
-        player.angle = data.joystickAngle;
-        player.x += Math.cos(player.angle) * speed;
-        player.y += Math.sin(player.angle) * speed;
-      } else {
-        if (data.left) player.angle -= rotSpeed;
-        if (data.right) player.angle += rotSpeed;
-        if (data.up) {
-          player.x += Math.cos(player.angle) * speed;
-          player.y += Math.sin(player.angle) * speed;
-        }
-        if (data.down) {
-          player.x -= Math.cos(player.angle) * speed;
-          player.y -= Math.sin(player.angle) * speed;
-        }
-      }
-
-      // Keep inside bounds
-      player.x = Math.max(20, Math.min(GAME_WIDTH - 20, player.x));
-      player.y = Math.max(20, Math.min(GAME_HEIGHT - 20, player.y));
+      player.input = data;
     });
 
     socket.on('shoot', () => {
@@ -93,7 +102,49 @@ async function startServer() {
 
   // Main server game loop (60 fps)
   setInterval(() => {
-    // Math and collision logic
+    // Math and collision logic for players
+    for (const [id, player] of Object.entries(gameState.players)) {
+      if (player.isDead || !player.input) continue;
+
+      const data = player.input;
+      const speed = 4;
+      const rotSpeed = 0.025; // zredukowano z 0.05
+      
+      const oldX = player.x;
+      const oldY = player.y;
+
+      if (data.joystickAngle !== null && data.joystickAngle !== undefined) {
+        player.angle = data.joystickAngle;
+        player.x += Math.cos(player.angle) * speed;
+        player.y += Math.sin(player.angle) * speed;
+      } else {
+        if (data.left) player.angle -= rotSpeed;
+        if (data.right) player.angle += rotSpeed;
+        if (data.up) {
+          player.x += Math.cos(player.angle) * speed;
+          player.y += Math.sin(player.angle) * speed;
+        }
+        if (data.down) {
+          player.x -= Math.cos(player.angle) * speed;
+          player.y -= Math.sin(player.angle) * speed;
+        }
+      }
+
+      // Check wall collisions (tank radius ~18)
+      for (const w of gameState.walls) {
+        if (rectIntersect(player.x, player.y, 18, w.x, w.y, w.width, w.height)) {
+          player.x = oldX;
+          player.y = oldY;
+          break;
+        }
+      }
+
+      // Keep inside bounds
+      player.x = Math.max(20, Math.min(GAME_WIDTH - 20, player.x));
+      player.y = Math.max(20, Math.min(GAME_HEIGHT - 20, player.y));
+    }
+
+    // Math and collision logic for bullets
     for (let i = gameState.bullets.length - 1; i >= 0; i--) {
       const b = gameState.bullets[i];
       b.x += Math.cos(b.angle) * b.speed;
@@ -103,6 +154,14 @@ async function startServer() {
       // Check boundary bounds to kill bullet faster
       if (b.x < 0 || b.x > GAME_WIDTH || b.y < 0 || b.y > GAME_HEIGHT) {
         b.life = 0;
+      }
+
+      // Check bullet collision with walls
+      for (const w of gameState.walls) {
+        if (b.x >= w.x && b.x <= w.x + w.width && b.y >= w.y && b.y <= w.y + w.height) {
+          b.life = 0;
+          break;
+        }
       }
 
       // Check bullet collision with players

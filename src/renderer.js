@@ -52,6 +52,21 @@ export function render(state, myId) {
     ctx.lineWidth = 5;
     ctx.strokeRect(0, 0, 1200, 800);
 
+    // Rysowanie ścian/przeszkód
+    ctx.fillStyle = '#1a1a1a';
+    ctx.strokeStyle = '#055';
+    ctx.lineWidth = 2;
+    ctx.shadowBlur = 5;
+    ctx.shadowColor = '#0ff';
+    if (state.walls) {
+        for (const w of state.walls) {
+            ctx.fillRect(w.x, w.y, w.width, w.height);
+            ctx.strokeRect(w.x, w.y, w.width, w.height);
+        }
+    }
+    // Przywracamy poświatę z powrotem na domyślnie 0
+    ctx.shadowBlur = 0;
+
     // Rysowanie pocisków
     for (const b of state.bullets) {
         ctx.save();

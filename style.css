@@ -59,10 +59,23 @@ body {
     transition: opacity 0.3s;
 }
 
-#login-panel p {
-    margin-bottom: 1.5rem;
+#player-name {
+    width: 250px;
+    padding: 12px;
+    margin-bottom: 20px;
+    background: #111;
+    border: 2px solid var(--neon-blue);
+    color: #fff;
     font-size: 1.2rem;
-    color: #ccc;
+    text-align: center;
+    border-radius: 5px;
+    outline: none;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+    transition: box-shadow 0.2s;
+}
+
+#player-name:focus {
+    box-shadow: 0 0 20px var(--neon-blue);
 }
 
 #join-btn {
