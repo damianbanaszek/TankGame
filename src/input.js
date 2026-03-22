@@ -31,4 +31,33 @@ export function initInput() {
     window.addEventListener('mouseup', (e) => {
         if (e.button === 0) isShooting = false;
     });
+
+    // Touch Controls
+    const setupTouch = (id, keyName, action) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+
+        btn.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Prevent scroll/zoom
+            btn.classList.add('active');
+            if (action) isShooting = true;
+            else keys[keyName] = true;
+        }, { passive: false });
+
+        const endTouch = (e) => {
+            e.preventDefault();
+            btn.classList.remove('active');
+            if (action) isShooting = false;
+            else keys[keyName] = false;
+        };
+
+        btn.addEventListener('touchend', endTouch, { passive: false });
+        btn.addEventListener('touchcancel', endTouch, { passive: false });
+    };
+
+    setupTouch('btn-up', 'up', false);
+    setupTouch('btn-down', 'down', false);
+    setupTouch('btn-left', 'left', false);
+    setupTouch('btn-right', 'right', false);
+    setupTouch('btn-shoot', null, true);
 }

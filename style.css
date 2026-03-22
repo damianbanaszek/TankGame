@@ -115,3 +115,64 @@ body {
     font-weight: bold;
     text-shadow: 0 0 5px #fff;
 }
+
+/* Mobile Controls */
+#mobile-controls {
+    position: absolute;
+    bottom: 30px;
+    left: 0;
+    width: 100vw;
+    height: 160px;
+    pointer-events: none;
+    justify-content: space-between;
+    padding: 0 40px;
+    z-index: 20;
+}
+
+.ctrl-btn {
+    background: rgba(0, 255, 255, 0.15);
+    border: 2px solid var(--neon-blue);
+    color: var(--neon-blue);
+    border-radius: 50%;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: monospace;
+}
+
+.ctrl-btn:active, .ctrl-btn.active {
+    background: rgba(0, 255, 255, 0.5);
+    box-shadow: 0 0 20px var(--neon-blue);
+}
+
+#dpad {
+    position: relative;
+    width: 160px;
+    height: 160px;
+}
+
+.dpad-btn {
+    position: absolute;
+    width: 55px;
+    height: 55px;
+    font-size: 1.5rem;
+}
+
+#btn-up { top: 0; left: 52px; }
+#btn-down { bottom: 0; left: 52px; }
+#btn-left { top: 52px; left: 0; }
+#btn-right { top: 52px; right: 0; }
+
+.action-btn {
+    width: 80px;
+    height: 80px;
+    font-size: 2rem;
+    align-self: flex-end;
+    margin-bottom: 20px;
+}

@@ -10,7 +10,7 @@ async function startServer() {
 
   // Add Vite middleware for development
   const vite = await createViteServer({
-    server: { middlewareMode: true },
+    server: { middlewareMode: true, host: true },
     appType: 'spa'
   });
   app.use(vite.middlewares);
@@ -140,8 +140,9 @@ async function startServer() {
   }, 1000 / 60);
 
   const port = process.env.PORT || 3000;
-  server.listen(port, () => {
+  server.listen(port, '0.0.0.0', () => {
     console.log(`Serwer wystartował na: http://localhost:${port}`);
+    console.log(`(oraz w sieci LAN pod adresem IP tego komputera)`);
   });
 }
 

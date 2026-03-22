@@ -20,6 +20,12 @@ joinBtn.addEventListener('click', () => {
         loginPanel.style.display = 'none';
         if(title) title.style.display = 'none';
         hud.style.display = 'block';
+        
+        if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+            const mobileControls = document.getElementById('mobile-controls');
+            if (mobileControls) mobileControls.style.display = 'flex';
+        }
+        
         startConnection();
     }, 300);
 });
