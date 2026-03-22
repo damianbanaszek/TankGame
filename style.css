@@ -151,23 +151,25 @@ body {
     box-shadow: 0 0 20px var(--neon-blue);
 }
 
-#dpad {
+#joystick-base {
     position: relative;
-    width: 160px;
-    height: 160px;
+    width: 140px;
+    height: 140px;
 }
 
-.dpad-btn {
+#joystick-knob {
     position: absolute;
-    width: 55px;
-    height: 55px;
-    font-size: 1.5rem;
+    top: 50%;
+    left: 50%;
+    width: 50px;
+    height: 50px;
+    background: rgba(0, 255, 255, 0.4);
+    border: 3px solid var(--neon-blue);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 15px var(--neon-blue);
+    pointer-events: none;
 }
-
-#btn-up { top: 0; left: 52px; }
-#btn-down { bottom: 0; left: 52px; }
-#btn-left { top: 52px; left: 0; }
-#btn-right { top: 52px; right: 0; }
 
 .action-btn {
     width: 80px;
