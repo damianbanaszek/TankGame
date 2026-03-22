@@ -2,7 +2,8 @@ export const keys = {
     up: false,
     down: false,
     left: false,
-    right: false
+    right: false,
+    joystickAngle: null
 };
 
 export let isShooting = false;
@@ -89,10 +90,11 @@ export function initInput() {
             // Map to keys with 25% deadzone
             const threshold = maxRadius * 0.25; 
             
-            keys.right = dx > threshold;
-            keys.left = dx < -threshold;
-            keys.down = dy > threshold;
-            keys.up = dy < -threshold;
+            if (distance > threshold) {
+                keys.joystickAngle = Math.atan2(dy, dx);
+            } else {
+                keys.joystickAngle = null;
+            }
         };
 
         joystickBase.addEventListener('touchstart', (e) => {
@@ -110,10 +112,7 @@ export function initInput() {
             isDragging = false;
             joystickBase.classList.remove('active');
             joystickKnob.style.transform = `translate(-50%, -50%)`;
-            keys.up = false;
-            keys.down = false;
-            keys.left = false;
-            keys.right = false;
+            keys.joystickAngle = null;
         };
 
         joystickBase.addEventListener('touchend', endJoystick, { passive: false });

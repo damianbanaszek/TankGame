@@ -52,15 +52,21 @@ async function startServer() {
       const speed = 4;
       const rotSpeed = 0.05;
 
-      if (data.left) player.angle -= rotSpeed;
-      if (data.right) player.angle += rotSpeed;
-      if (data.up) {
+      if (data.joystickAngle !== null && data.joystickAngle !== undefined) {
+        player.angle = data.joystickAngle;
         player.x += Math.cos(player.angle) * speed;
         player.y += Math.sin(player.angle) * speed;
-      }
-      if (data.down) {
-        player.x -= Math.cos(player.angle) * speed;
-        player.y -= Math.sin(player.angle) * speed;
+      } else {
+        if (data.left) player.angle -= rotSpeed;
+        if (data.right) player.angle += rotSpeed;
+        if (data.up) {
+          player.x += Math.cos(player.angle) * speed;
+          player.y += Math.sin(player.angle) * speed;
+        }
+        if (data.down) {
+          player.x -= Math.cos(player.angle) * speed;
+          player.y -= Math.sin(player.angle) * speed;
+        }
       }
 
       // Keep inside bounds
